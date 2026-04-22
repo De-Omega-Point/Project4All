@@ -20,7 +20,7 @@ export function runInternalSelfTest() {
     ['loadCampaignTemplate', () => Boolean(loadCampaignTemplate('welcome'))], ['saveBranding', () => saveBranding()],
     ['reminder creation', () => { appState.selectedCrmCustomerId = c.id; document.getElementById('crmReminderDate').value = new Date().toISOString().slice(0,10); document.getElementById('crmReminderNote').value = 'Call back'; return createReminder(); }],
     ['alert generation', () => Array.isArray(generateAlerts())],
-    ['startCameraScanner', async () => !navigator.mediaDevices?.getUserMedia || await startCameraScanner()], ['stopCameraScanner', () => stopCameraScanner()],
+    ['startCameraScanner', async () => !navigator.mediaDevices?.getUserMedia || (await startCameraScanner()).ok], ['stopCameraScanner', () => stopCameraScanner()],
     ['connectUsbPrinter', async () => !('usb' in navigator) || await connectUsbPrinter()], ['printViaUsbPrinter', async () => !('usb' in navigator) || await printViaUsbPrinter('Self-test')]
   ];
   (async () => {

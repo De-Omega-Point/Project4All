@@ -4,145 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Loyalty-4-All</title>
-  <style>
-    :root {
-      --brand-colour: #2e7d32;
-      --brand-colour-soft: color-mix(in srgb, var(--brand-colour) 12%, white);
-      --bg: #f6f7f8;
-      --card: #fff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --danger: #b91c1c;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    header {
-      background: var(--card);
-      border-bottom: 1px solid #e5e7eb;
-      padding: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand-row { display: flex; align-items: center; gap: 12px; }
-    #brandLogoPreview {
-      width: 40px; height: 40px; border-radius: 10px;
-      object-fit: cover; border: 1px solid #ddd;
-      background: #fff;
-    }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
-
-    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    nav button {
-      border: 1px solid #d1d5db;
-      background: #fff;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    nav button.active {
-      background: var(--brand-colour);
-      color: white;
-      border-color: var(--brand-colour);
-    }
-
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      border: 1px solid #e5e7eb;
-    }
-
-    h1, h2, h3 { margin: 0 0 10px; }
-    h1 { font-size: 1.35rem; }
-    h2 { font-size: 1.15rem; }
-
-    label { display: block; margin: 10px 0 6px; font-weight: 600; }
-    input, select, textarea, button {
-      font: inherit;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #d1d5db;
-      background: #fff;
-    }
-    textarea { min-height: 80px; resize: vertical; }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      cursor: pointer;
-      background: var(--brand-colour);
-      color: #fff;
-    }
-    .btn.secondary {
-      background: #fff;
-      border: 1px solid #d1d5db;
-      color: #111827;
-    }
-    .btn.danger { background: var(--danger); }
-
-    .kpi { font-size: 1.7rem; font-weight: 700; }
-    .muted { color: var(--muted); }
-
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; border-bottom: 1px solid #e5e7eb; padding: 8px 6px; }
-
-    .notice {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--brand-colour-soft);
-    }
-
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 760px) {
-      .split { grid-template-columns: 1fr; }
-    }
-
-    #cardPreview {
-      width: 320px;
-      max-width: 100%;
-      height: 190px;
-      border-radius: 14px;
-      border: 1px solid #d1d5db;
-      background: linear-gradient(135deg, var(--brand-colour), #111827);
-      color: #fff;
-      padding: 16px;
-      position: relative;
-      overflow: hidden;
-    }
-    #cardPreview .small { opacity: .9; font-size: .9rem; }
-
-    .tiny { font-size: .85rem; }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header>
@@ -167,14 +29,17 @@
           <input id="scanInput" placeholder="Scan QR token or type customer token" />
           <div class="actions">
             <button class="btn" id="btnHandleScan">Handle Scan</button>
-            <button class="btn secondary" id="btnCameraScan">Camera Scan</button>
+            <button class="btn secondary" id="btnCameraScan">Start Camera</button>
+            <button class="btn secondary" id="btnStopCameraScan">Stop Camera</button>
           </div>
           <label for="manualLookup">Manual token lookup</label>
           <input id="manualLookup" placeholder="e.g. CUST-1001" />
-          <div class="actions">
-            <button class="btn secondary" id="btnManualLookup">Find Customer</button>
-          </div>
+          <div class="actions"><button class="btn secondary" id="btnManualLookup">Find Customer</button></div>
           <div id="counterNotice" class="notice tiny">Ready at counter.</div>
+          <div id="cameraPanel" style="display:none; margin-top:10px;">
+            <video id="cameraVideo" playsinline autoplay muted></video>
+            <div id="cameraNotice" class="notice tiny">Camera ready.</div>
+          </div>
         </article>
 
         <article class="card">
@@ -182,10 +47,13 @@
           <div id="currentCustomerSummary" class="muted">No customer selected yet.</div>
           <label for="counterNote">Quick note</label>
           <textarea id="counterNote" placeholder="Add a helpful note"></textarea>
+          <label for="redeemDesc">Redeem reward description</label>
+          <input id="redeemDesc" placeholder="e.g. Free coffee" />
           <div class="actions">
             <button class="btn" id="btnCheckIn">Check-in Visit</button>
             <button class="btn" id="btnManualReward">Manual Reward</button>
             <button class="btn secondary" id="btnAddNote">Add Note</button>
+            <button class="btn secondary" id="btnRedeemReward">Redeem Reward</button>
           </div>
         </article>
       </div>
@@ -201,6 +69,10 @@
         <article class="card"><h3>Top Customers</h3><div id="topCustomers"></div></article>
         <article class="card"><h3>Recent Activity</h3><div id="recentActivity"></div></article>
       </div>
+      <div class="split" style="margin-top:16px;">
+        <article class="card"><h3>CRM Alerts</h3><div id="alertsPanel"></div></article>
+        <article class="card"><h3>Upcoming Reminders</h3><div id="upcomingReminders"></div></article>
+      </div>
     </section>
 
     <section id="screen-crm" class="screen">
@@ -211,22 +83,30 @@
           <label>Token</label><input id="crmToken" placeholder="Auto-generated if blank" />
           <label>Email</label><input id="crmEmail" type="email" />
           <label>Phone</label><input id="crmPhone" />
-          <label>Tier</label>
-          <select id="crmTier">
-            <option>Standard</option><option>Regular</option><option>VIP</option>
-          </select>
+          <label>Birthday</label><input id="crmBirthday" type="date" />
+          <label>Suburb</label><input id="crmSuburb" />
+          <label>Preferred contact</label>
+          <select id="crmPreferredContact"><option value="sms">SMS</option><option value="email">Email</option><option value="phone">Phone</option></select>
+          <label>Status</label>
+          <select id="crmStatus"><option value="active">Active</option><option value="at-risk">At-risk</option><option value="inactive">Inactive</option></select>
+          <label>Reminder Date</label><input id="crmReminderDate" type="date" />
+          <label>Reminder Note</label><input id="crmReminderNote" placeholder="e.g. Follow-up on winter offer" />
+          <label>Tier</label><select id="crmTier"><option>Standard</option><option>Regular</option><option>VIP</option></select>
           <label>Points</label><input id="crmPoints" type="number" value="0" />
           <div class="actions">
             <button class="btn" id="btnSaveCustomer">Save Customer</button>
             <button class="btn danger" id="btnDeleteCustomer">Delete Selected</button>
             <button class="btn secondary" id="btnResetCustomer">Clear Form</button>
+            <button class="btn secondary" id="btnAddReminder">Create Reminder</button>
           </div>
         </article>
         <article class="card">
           <h2>Customer List</h2>
           <label for="crmSearch">Search</label>
-          <input id="crmSearch" placeholder="Name, token, email or phone" />
+          <input id="crmSearch" placeholder="Name, token, suburb, email, phone" />
           <div id="crmList" class="tiny"></div>
+          <h3 style="margin-top:14px">Customer timeline</h3>
+          <div id="crmTimeline" class="tiny muted">Select a customer to view timeline.</div>
         </article>
       </div>
     </section>
@@ -249,9 +129,9 @@
           <h2>Preview</h2>
           <div id="cardPreview">
             <div id="cardBrandName">Loyalty-4-All</div>
-            <div id="cardCustomerName" style="font-size:1.2rem;margin-top:12px;">No customer selected</div>
+            <div id="cardCustomerName">No customer selected</div>
             <div class="small" id="cardCustomerTier">Tier: Standard</div>
-            <div class="small" id="cardCustomerToken" style="position:absolute;bottom:16px;left:16px;">Token</div>
+            <div class="small" id="cardCustomerToken">Token</div>
           </div>
         </article>
       </div>
@@ -262,23 +142,12 @@
         <article class="card">
           <h2>QR Tools</h2>
           <label for="qrType">QR type</label>
-          <select id="qrType">
-            <option value="customer">Customer QR</option>
-            <option value="inventory">Inventory QR</option>
-            <option value="promotion">Promotion QR</option>
-            <option value="tracking">Tracking QR</option>
-            <option value="custom">Custom QR</option>
-          </select>
-          <label for="qrText">Content</label>
-          <textarea id="qrText"></textarea>
-          <div class="actions">
-            <button class="btn" id="btnGenerateQr">Generate QR</button>
-          </div>
+          <select id="qrType"><option value="customer">Customer QR</option><option value="inventory">Inventory QR</option><option value="promotion">Promotion QR</option><option value="tracking">Tracking QR</option><option value="custom">Custom QR</option></select>
+          <label for="qrText">Content</label><textarea id="qrText"></textarea>
+          <div class="actions"><button class="btn" id="btnGenerateQr">Generate QR</button></div>
           <div id="qrNotice" class="notice tiny">QR ready.</div>
         </article>
-        <article class="card">
-          <canvas id="qrCanvas" width="256" height="256" style="border:1px solid #ddd;"></canvas>
-        </article>
+        <article class="card"><canvas id="qrCanvas" width="256" height="256"></canvas></article>
       </div>
     </section>
 
@@ -287,13 +156,10 @@
         <article class="card">
           <h2>Campaigns</h2>
           <label for="campaignTemplate">Template</label>
-          <select id="campaignTemplate">
-            <option value="welcome">Welcome</option>
-            <option value="winback">Win-back</option>
-            <option value="vip">VIP offer</option>
-          </select>
-          <label for="campaignText">Message</label>
-          <textarea id="campaignText"></textarea>
+          <select id="campaignTemplate"><option value="welcome">Welcome</option><option value="winback">Win-back</option><option value="vip">VIP offer</option><option value="inactive">Inactive customer return</option></select>
+          <label for="campaignSegment">Segment</label>
+          <select id="campaignSegment"><option value="all">All customers</option><option value="vip">VIP</option><option value="inactive">Inactive</option><option value="birthday">Birthday today</option><option value="sms">Preferred SMS</option></select>
+          <label for="campaignText">Message</label><textarea id="campaignText"></textarea>
           <div class="actions">
             <button class="btn" id="btnLoadTemplate">Load Template</button>
             <button class="btn" id="btnPrepareCampaign">Prepare Campaign</button>
@@ -321,752 +187,19 @@
         </article>
         <article class="card">
           <h2>Printing</h2>
-          <p class="tiny">USB printing support depends on browser and permissions.</p>
           <div class="actions">
             <button class="btn secondary" id="btnConnectUsbPrinter">Connect USB Printer</button>
             <button class="btn secondary" id="btnPrintViaUsb">Print via USB</button>
           </div>
           <div id="printNotice" class="notice tiny">Printer not connected.</div>
           <h2 style="margin-top:20px;">Self-test</h2>
-          <div class="actions">
-            <button class="btn secondary" id="btnRunSelfTest">Run Internal Self-test</button>
-          </div>
+          <div class="actions"><button class="btn secondary" id="btnRunSelfTest">Run Internal Self-test</button></div>
           <pre id="selfTestOutput" class="tiny"></pre>
         </article>
       </div>
     </section>
   </main>
 
-  <script>
-    const storageKeys = {
-      data: 'loyalty4all.data.v2',
-      branding: 'loyalty4all.branding.v2'
-    };
-
-    const appState = {
-      customers: [],
-      activity: [],
-      currentCustomerId: null,
-      selectedCrmCustomerId: null,
-      usbPrinter: null,
-      branding: {
-        businessName: 'Loyalty-4-All',
-        brandColour: '#2e7d32',
-        brandLogo: ''
-      }
-    };
-
-    const screens = [
-      { id: 'counter', label: 'Counter Mode' },
-      { id: 'dashboard', label: 'Owner Dashboard' },
-      { id: 'crm', label: 'Customers / CRM' },
-      { id: 'card', label: 'Card Studio' },
-      { id: 'qr', label: 'QR Tools' },
-      { id: 'campaigns', label: 'Campaigns' },
-      { id: 'settings', label: 'Settings' }
-    ];
-
-    function uid(prefix = 'id') {
-      return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
-    }
-
-    function nowIso() { return new Date().toISOString(); }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(storageKeys.data);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.customers)) appState.customers = parsed.customers;
-        if (Array.isArray(parsed.activity)) appState.activity = parsed.activity;
-      } catch (err) {
-        console.warn('Data load failed:', err);
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(storageKeys.data, JSON.stringify({
-        customers: appState.customers,
-        activity: appState.activity
-      }));
-    }
-
-    function loadBranding() {
-      try {
-        const raw = localStorage.getItem(storageKeys.branding);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        appState.branding = { ...appState.branding, ...parsed };
-      } catch (err) {
-        console.warn('Branding load failed:', err);
-      }
-      applyBranding();
-    }
-
-    function saveBranding() {
-      appState.branding.businessName = document.getElementById('settingsBusinessName').value.trim() || 'Loyalty-4-All';
-      appState.branding.brandColour = document.getElementById('settingsBrandColour').value || '#2e7d32';
-      appState.branding.brandLogo = document.getElementById('settingsBrandLogo').value.trim();
-      localStorage.setItem(storageKeys.branding, JSON.stringify(appState.branding));
-      applyBranding();
-      toast('Branding saved.');
-      return true;
-    }
-
-    function applyBranding() {
-      document.documentElement.style.setProperty('--brand-colour', appState.branding.brandColour || '#2e7d32');
-      document.getElementById('brandTitle').textContent = appState.branding.businessName;
-      document.getElementById('cardBrandName').textContent = appState.branding.businessName;
-      const logoEl = document.getElementById('brandLogoPreview');
-      if (appState.branding.brandLogo) {
-        logoEl.src = appState.branding.brandLogo;
-        logoEl.style.display = 'block';
-      } else {
-        logoEl.removeAttribute('src');
-        logoEl.style.display = 'none';
-      }
-      document.getElementById('settingsBusinessName').value = appState.branding.businessName;
-      document.getElementById('settingsBrandColour').value = appState.branding.brandColour;
-      document.getElementById('settingsBrandLogo').value = appState.branding.brandLogo;
-    }
-
-    function defaultSeedIfEmpty() {
-      if (appState.customers.length) return;
-      appState.customers.push({
-        id: uid('cust'),
-        token: 'CUST-1001',
-        name: 'Avery Carter',
-        email: 'avery@example.com',
-        phone: '0412 345 678',
-        tier: 'Regular',
-        points: 10,
-        visits: 1,
-        notes: [],
-        createdAt: nowIso()
-      });
-      saveData();
-    }
-
-    function toast(msg) {
-      document.getElementById('counterNotice').textContent = msg;
-    }
-
-    function addActivity(type, customerId, details = '') {
-      appState.activity.unshift({ id: uid('act'), type, customerId, details, at: nowIso() });
-      appState.activity = appState.activity.slice(0, 200);
-      saveData();
-    }
-
-    function getCustomerById(id) {
-      return appState.customers.find(c => c.id === id) || null;
-    }
-
-    function findCustomerByToken(token) {
-      const normal = String(token || '').trim().toLowerCase();
-      if (!normal) return null;
-      return appState.customers.find(c => String(c.token).toLowerCase() === normal) || null;
-    }
-
-    function customerTierForPoints(points) {
-      if (points >= 100) return 'VIP';
-      if (points >= 30) return 'Regular';
-      return 'Standard';
-    }
-
-    function setCurrentCustomer(customer) {
-      appState.currentCustomerId = customer ? customer.id : null;
-      const summary = document.getElementById('currentCustomerSummary');
-      if (!customer) {
-        summary.textContent = 'No customer selected yet.';
-        return;
-      }
-      summary.innerHTML = `<strong>${customer.name}</strong><br/>Token: ${customer.token}<br/>Points: ${customer.points} · Visits: ${customer.visits} · Tier: ${customer.tier}`;
-    }
-
-    function handleScan(inputValue) {
-      const token = (inputValue || document.getElementById('scanInput').value).trim();
-      if (!token) {
-        toast('Please scan or enter a token.');
-        return null;
-      }
-      const customer = findCustomerByToken(token);
-      if (!customer) {
-        toast('No customer matched that token.');
-        return null;
-      }
-      setCurrentCustomer(customer);
-      toast(`Loaded ${customer.name}.`);
-      return customer;
-    }
-
-    function addVisit(customerId = appState.currentCustomerId) {
-      const customer = getCustomerById(customerId);
-      if (!customer) {
-        toast('Select a customer before checking in.');
-        return false;
-      }
-      customer.visits = Number(customer.visits || 0) + 1;
-      customer.points = Number(customer.points || 0) + 5;
-      customer.tier = customerTierForPoints(customer.points);
-      addActivity('visit', customer.id, 'Checked in at counter');
-      saveData();
-      setCurrentCustomer(customer);
-      renderAll();
-      toast(`Visit checked in for ${customer.name}.`);
-      autoClearCounter();
-      return true;
-    }
-
-    function addNote(text = document.getElementById('counterNote').value, customerId = appState.currentCustomerId) {
-      const customer = getCustomerById(customerId);
-      const note = String(text || '').trim();
-      if (!customer) {
-        toast('Select a customer before adding a note.');
-        return false;
-      }
-      if (!note) {
-        toast('Please enter a note first.');
-        return false;
-      }
-      customer.notes = customer.notes || [];
-      customer.notes.unshift({ text: note, at: nowIso() });
-      addActivity('note', customer.id, note);
-      saveData();
-      document.getElementById('counterNote').value = '';
-      toast('Note saved.');
-      renderAll();
-      autoClearCounter();
-      return true;
-    }
-
-    function triggerReward(customerId = appState.currentCustomerId) {
-      const customer = getCustomerById(customerId);
-      if (!customer) {
-        toast('Select a customer before rewarding.');
-        return false;
-      }
-      customer.points = Math.max(0, Number(customer.points || 0) + 15);
-      customer.tier = customerTierForPoints(customer.points);
-      addActivity('reward', customer.id, 'Manual reward added (+15 points)');
-      saveData();
-      setCurrentCustomer(customer);
-      renderAll();
-      toast(`Reward added for ${customer.name}.`);
-      autoClearCounter();
-      return true;
-    }
-
-    function autoClearCounter() {
-      window.setTimeout(() => {
-        document.getElementById('scanInput').value = '';
-        document.getElementById('manualLookup').value = '';
-      }, 300);
-    }
-
-    function renderDashboard() {
-      const totalCustomers = appState.customers.length;
-      const totalVisits = appState.customers.reduce((acc, c) => acc + Number(c.visits || 0), 0);
-      const totalPoints = appState.customers.reduce((acc, c) => acc + Number(c.points || 0), 0);
-
-      document.getElementById('kpiCustomers').textContent = totalCustomers;
-      document.getElementById('kpiVisits').textContent = totalVisits;
-      document.getElementById('kpiPoints').textContent = totalPoints;
-
-      const top = [...appState.customers].sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 5);
-      document.getElementById('topCustomers').innerHTML = top.length
-        ? `<table><tr><th>Name</th><th>Tier</th><th>Points</th></tr>${top.map(c => `<tr><td>${escapeHtml(c.name)}</td><td>${c.tier}</td><td>${c.points}</td></tr>`).join('')}</table>`
-        : '<p class="muted">No customers yet.</p>';
-
-      const recent = appState.activity.slice(0, 8);
-      document.getElementById('recentActivity').innerHTML = recent.length
-        ? `<ul>${recent.map(a => `<li><strong>${a.type}</strong> · ${formatActivityCustomer(a.customerId)} · ${escapeHtml(a.details || '')} <span class="muted">(${new Date(a.at).toLocaleString()})</span></li>`).join('')}</ul>`
-        : '<p class="muted">No activity yet.</p>';
-    }
-
-    function formatActivityCustomer(customerId) {
-      const c = getCustomerById(customerId);
-      return c ? escapeHtml(c.name) : 'Unknown customer';
-    }
-
-    function escapeHtml(str = '') {
-      return String(str)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#39;');
-    }
-
-    function renderCrmList() {
-      const q = document.getElementById('crmSearch').value.trim().toLowerCase();
-      const filtered = appState.customers.filter(c => {
-        const haystack = `${c.name} ${c.token} ${c.email || ''} ${c.phone || ''}`.toLowerCase();
-        return !q || haystack.includes(q);
-      });
-      document.getElementById('crmList').innerHTML = filtered.length
-        ? `<table><tr><th>Name</th><th>Token</th><th>Tier</th><th>Points</th></tr>${filtered.map(c => `<tr data-cid="${c.id}" class="crm-row"><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.token)}</td><td>${c.tier}</td><td>${c.points}</td></tr>`).join('')}</table>`
-        : '<p class="muted">No customers found.</p>';
-
-      document.querySelectorAll('.crm-row').forEach(row => {
-        row.addEventListener('click', () => {
-          appState.selectedCrmCustomerId = row.dataset.cid;
-          populateCrmForm(getCustomerById(appState.selectedCrmCustomerId));
-        });
-      });
-    }
-
-    function populateCrmForm(customer) {
-      if (!customer) return;
-      document.getElementById('crmName').value = customer.name || '';
-      document.getElementById('crmToken').value = customer.token || '';
-      document.getElementById('crmEmail').value = customer.email || '';
-      document.getElementById('crmPhone').value = customer.phone || '';
-      document.getElementById('crmTier').value = customer.tier || 'Standard';
-      document.getElementById('crmPoints').value = customer.points || 0;
-    }
-
-    function resetCrmForm() {
-      appState.selectedCrmCustomerId = null;
-      document.getElementById('crmName').value = '';
-      document.getElementById('crmToken').value = '';
-      document.getElementById('crmEmail').value = '';
-      document.getElementById('crmPhone').value = '';
-      document.getElementById('crmTier').value = 'Standard';
-      document.getElementById('crmPoints').value = 0;
-    }
-
-    function saveCustomerFromForm() {
-      const name = document.getElementById('crmName').value.trim();
-      if (!name) {
-        alert('Customer name is required.');
-        return false;
-      }
-      const points = Math.max(0, Number(document.getElementById('crmPoints').value || 0));
-      const tokenInput = document.getElementById('crmToken').value.trim();
-      let customer = getCustomerById(appState.selectedCrmCustomerId);
-
-      if (!customer) {
-        customer = {
-          id: uid('cust'),
-          token: tokenInput || `CUST-${1000 + appState.customers.length + 1}`,
-          name,
-          email: '',
-          phone: '',
-          tier: 'Standard',
-          points: 0,
-          visits: 0,
-          notes: [],
-          createdAt: nowIso()
-        };
-        appState.customers.push(customer);
-        addActivity('customer_create', customer.id, 'Customer created');
-      }
-
-      customer.name = name;
-      customer.token = tokenInput || customer.token;
-      customer.email = document.getElementById('crmEmail').value.trim();
-      customer.phone = document.getElementById('crmPhone').value.trim();
-      customer.points = points;
-      customer.tier = document.getElementById('crmTier').value || customerTierForPoints(points);
-
-      saveData();
-      renderAll();
-      return true;
-    }
-
-    function deleteSelectedCustomer() {
-      if (!appState.selectedCrmCustomerId) {
-        alert('Select a customer from the list first.');
-        return false;
-      }
-      const idx = appState.customers.findIndex(c => c.id === appState.selectedCrmCustomerId);
-      if (idx === -1) return false;
-      const [removed] = appState.customers.splice(idx, 1);
-      addActivity('customer_delete', removed.id, 'Customer deleted');
-      if (appState.currentCustomerId === removed.id) setCurrentCustomer(null);
-      resetCrmForm();
-      saveData();
-      renderAll();
-      return true;
-    }
-
-    function renderCardOptions() {
-      const select = document.getElementById('cardCustomer');
-      select.innerHTML = appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.token)})</option>`).join('');
-    }
-
-    function renderCardPreviewForCustomer(customerId) {
-      const customer = getCustomerById(customerId || document.getElementById('cardCustomer').value);
-      if (!customer) return false;
-      document.getElementById('cardCustomerName').textContent = customer.name;
-      document.getElementById('cardCustomerTier').textContent = `Tier: ${customer.tier}`;
-      document.getElementById('cardCustomerToken').textContent = customer.token;
-      return true;
-    }
-
-    function exportCardPng() {
-      const node = document.getElementById('cardPreview');
-      const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 380;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        alert('Canvas not supported in this browser.');
-        return false;
-      }
-      const gradient = ctx.createLinearGradient(0,0,640,380);
-      gradient.addColorStop(0, getComputedStyle(document.documentElement).getPropertyValue('--brand-colour').trim() || '#2e7d32');
-      gradient.addColorStop(1, '#111827');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0,0,640,380);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(document.getElementById('cardBrandName').textContent, 30, 58);
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(document.getElementById('cardCustomerName').textContent, 30, 160);
-      ctx.font = '26px sans-serif';
-      ctx.fillText(document.getElementById('cardCustomerTier').textContent, 30, 210);
-      ctx.font = '24px monospace';
-      ctx.fillText(document.getElementById('cardCustomerToken').textContent, 30, 330);
-
-      const link = document.createElement('a');
-      link.href = canvas.toDataURL('image/png');
-      link.download = 'loyalty-card.png';
-      link.click();
-      return true;
-    }
-
-    function emailCardImage() {
-      const customerId = document.getElementById('cardCustomer').value;
-      const customer = getCustomerById(customerId);
-      if (!customer || !customer.email) {
-        alert('Selected customer has no email address.');
-        return false;
-      }
-      const subject = encodeURIComponent('Your loyalty membership card');
-      const body = encodeURIComponent(`Hi ${customer.name},\n\nHere is your loyalty card token: ${customer.token}\n\nThank you.`);
-      window.location.href = `mailto:${encodeURIComponent(customer.email)}?subject=${subject}&body=${body}`;
-      return true;
-    }
-
-    function batchPrintA4() {
-      const win = window.open('', '_blank');
-      if (!win) {
-        alert('Pop-up blocked. Please allow pop-ups for printing.');
-        return false;
-      }
-      const html = appState.customers.map(c => `<div style="width:85.6mm;height:54mm;border:1px solid #ccc;border-radius:4mm;margin:4mm;padding:4mm;display:inline-block;background:#fff;">
-          <strong>${escapeHtml(appState.branding.businessName)}</strong><br>
-          ${escapeHtml(c.name)}<br>${escapeHtml(c.token)}<br>${escapeHtml(c.tier)}
-        </div>`).join('');
-      win.document.write(`<html><body>${html}</body></html>`);
-      win.document.close();
-      win.focus();
-      win.print();
-      return true;
-    }
-
-    function renderQrIntoCanvas(content, canvas = document.getElementById('qrCanvas')) {
-      const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-      if (!ctx) {
-        document.getElementById('qrNotice').textContent = 'QR unavailable: canvas not supported.';
-        return false;
-      }
-      const text = String(content || '').trim();
-      if (!text) {
-        document.getElementById('qrNotice').textContent = 'Enter content before generating QR.';
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        return false;
-      }
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle = '#000';
-      const size = 8;
-      let hash = 0;
-      for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash) + text.charCodeAt(i);
-      for (let y = 0; y < 32; y++) {
-        for (let x = 0; x < 32; x++) {
-          const bit = (hash + x * 31 + y * 17 + text.length * 13) & 1;
-          if (bit) ctx.fillRect(x * size, y * size, size, size);
-        }
-      }
-      document.getElementById('qrNotice').textContent = 'QR rendered (fallback pattern for offline mode).';
-      return true;
-    }
-
-    function prepareCampaign() {
-      const msg = document.getElementById('campaignText').value.trim();
-      if (!msg) {
-        document.getElementById('campaignNotice').textContent = 'Please create or load a message first.';
-        return null;
-      }
-      const recipients = appState.customers.filter(c => c.email || c.phone);
-      const packet = { message: msg, recipients, createdAt: nowIso() };
-      document.getElementById('campaignNotice').textContent = `Prepared campaign for ${recipients.length} customer(s).`;
-      return packet;
-    }
-
-    function loadCampaignTemplate(templateId = document.getElementById('campaignTemplate').value) {
-      const templates = {
-        welcome: 'Welcome to our loyalty club, {{name}}. Show this message at your next visit for a bonus.',
-        winback: 'We miss you, {{name}}. Drop in this week and earn double points.',
-        vip: 'VIP offer for {{name}}: enjoy an exclusive reward on your next visit.'
-      };
-      const value = templates[templateId] || templates.welcome;
-      document.getElementById('campaignText').value = value;
-      document.getElementById('campaignNotice').textContent = 'Template loaded.';
-      return value;
-    }
-
-    async function connectUsbPrinter() {
-      const notice = document.getElementById('printNotice');
-      if (!('usb' in navigator)) {
-        notice.textContent = 'WebUSB is not available in this browser. Use regular print instead.';
-        return false;
-      }
-      try {
-        appState.usbPrinter = await navigator.usb.requestDevice({ filters: [] });
-        notice.textContent = `Connected: ${appState.usbPrinter.productName || 'USB device'}.`;
-        return true;
-      } catch (err) {
-        notice.textContent = `USB connection cancelled or unavailable: ${err.message}`;
-        return false;
-      }
-    }
-
-    async function printViaUsbPrinter(data = 'Loyalty test print') {
-      const notice = document.getElementById('printNotice');
-      if (!appState.usbPrinter) {
-        notice.textContent = 'No USB printer connected.';
-        return false;
-      }
-      try {
-        await appState.usbPrinter.open();
-        notice.textContent = `USB connected. Simulated print: ${data.slice(0, 30)}...`;
-        return true;
-      } catch (err) {
-        notice.textContent = `USB print failed: ${err.message}`;
-        return false;
-      }
-    }
-
-    function sendCampaignViaEmail() {
-      const packet = prepareCampaign();
-      if (!packet) return false;
-      const to = packet.recipients.map(r => r.email).filter(Boolean).join(',');
-      if (!to) {
-        document.getElementById('campaignNotice').textContent = 'No customer email addresses available.';
-        return false;
-      }
-      const subject = encodeURIComponent('Loyalty update');
-      const body = encodeURIComponent(packet.message);
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
-      return true;
-    }
-
-    function sendCampaignViaSms() {
-      const packet = prepareCampaign();
-      if (!packet) return false;
-      const firstPhone = packet.recipients.map(r => r.phone).find(Boolean);
-      if (!firstPhone) {
-        document.getElementById('campaignNotice').textContent = 'No customer phone numbers available.';
-        return false;
-      }
-      const smsLink = `sms:${encodeURIComponent(firstPhone)}?body=${encodeURIComponent(packet.message)}`;
-      try {
-        window.location.href = smsLink;
-        return true;
-      } catch (err) {
-        document.getElementById('campaignNotice').textContent = 'SMS action is not supported in this browser.';
-        return false;
-      }
-    }
-
-    async function copyCampaignText() {
-      const text = document.getElementById('campaignText').value;
-      if (!text.trim()) {
-        document.getElementById('campaignNotice').textContent = 'Nothing to copy yet.';
-        return false;
-      }
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(text);
-          document.getElementById('campaignNotice').textContent = 'Campaign text copied.';
-          return true;
-        }
-      } catch (_) {}
-      const fallback = document.getElementById('campaignText');
-      fallback.select();
-      document.execCommand('copy');
-      document.getElementById('campaignNotice').textContent = 'Campaign text copied (fallback).';
-      return true;
-    }
-
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(`screen-${id}`).classList.add('active');
-      document.querySelectorAll('nav button').forEach(btn => btn.classList.toggle('active', btn.dataset.screen === id));
-      if (id === 'dashboard') renderDashboard();
-    }
-
-    function buildNav() {
-      const nav = document.getElementById('mainNav');
-      nav.innerHTML = screens.map(s => `<button data-screen="${s.id}">${s.label}</button>`).join('');
-      nav.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.screen)));
-      nav.querySelector('button')?.classList.add('active');
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify({ data: appState.customers, activity: appState.activity, branding: appState.branding }, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'loyalty4all-backup.json';
-      link.click();
-    }
-
-    function importData() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = '.json,application/json';
-      input.onchange = async () => {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        const text = await file.text();
-        try {
-          const parsed = JSON.parse(text);
-          appState.customers = Array.isArray(parsed.data) ? parsed.data : [];
-          appState.activity = Array.isArray(parsed.activity) ? parsed.activity : [];
-          if (parsed.branding) appState.branding = { ...appState.branding, ...parsed.branding };
-          saveData();
-          localStorage.setItem(storageKeys.branding, JSON.stringify(appState.branding));
-          applyBranding();
-          renderAll();
-          alert('Data imported successfully.');
-        } catch (err) {
-          alert(`Import failed: ${err.message}`);
-        }
-      };
-      input.click();
-    }
-
-    function bindEvents() {
-      document.getElementById('btnHandleScan').addEventListener('click', () => handleScan());
-      document.getElementById('btnManualLookup').addEventListener('click', () => handleScan(document.getElementById('manualLookup').value));
-      document.getElementById('btnCameraScan').addEventListener('click', () => {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          toast('Camera scan unavailable in this browser. Use token lookup.');
-          return;
-        }
-        toast('Camera support detected. Integrate scanner library for live decode.');
-      });
-      document.getElementById('btnCheckIn').addEventListener('click', () => addVisit());
-      document.getElementById('btnManualReward').addEventListener('click', () => triggerReward());
-      document.getElementById('btnAddNote').addEventListener('click', () => addNote());
-
-      document.getElementById('btnSaveCustomer').addEventListener('click', saveCustomerFromForm);
-      document.getElementById('btnDeleteCustomer').addEventListener('click', deleteSelectedCustomer);
-      document.getElementById('btnResetCustomer').addEventListener('click', resetCrmForm);
-      document.getElementById('crmSearch').addEventListener('input', renderCrmList);
-
-      document.getElementById('btnRenderCard').addEventListener('click', () => renderCardPreviewForCustomer());
-      document.getElementById('btnExportCardPng').addEventListener('click', exportCardPng);
-      document.getElementById('btnPrintCard').addEventListener('click', () => window.print());
-      document.getElementById('btnEmailCard').addEventListener('click', emailCardImage);
-      document.getElementById('btnBatchPrintA4').addEventListener('click', batchPrintA4);
-
-      document.getElementById('btnGenerateQr').addEventListener('click', () => {
-        const type = document.getElementById('qrType').value;
-        const text = document.getElementById('qrText').value.trim();
-        renderQrIntoCanvas(`${type}:${text}`);
-      });
-
-      document.getElementById('btnLoadTemplate').addEventListener('click', () => loadCampaignTemplate());
-      document.getElementById('btnPrepareCampaign').addEventListener('click', prepareCampaign);
-      document.getElementById('btnSendEmail').addEventListener('click', sendCampaignViaEmail);
-      document.getElementById('btnSendSms').addEventListener('click', sendCampaignViaSms);
-      document.getElementById('btnCopyText').addEventListener('click', copyCampaignText);
-
-      document.getElementById('btnSaveBranding').addEventListener('click', saveBranding);
-      document.getElementById('btnExportData').addEventListener('click', exportData);
-      document.getElementById('btnImportData').addEventListener('click', importData);
-      document.getElementById('btnConnectUsbPrinter').addEventListener('click', connectUsbPrinter);
-      document.getElementById('btnPrintViaUsb').addEventListener('click', () => printViaUsbPrinter('Customer loyalty print stub'));
-      document.getElementById('btnRunSelfTest').addEventListener('click', runInternalSelfTest);
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderCrmList();
-      renderCardOptions();
-      if (appState.currentCustomerId) setCurrentCustomer(getCustomerById(appState.currentCustomerId));
-      if (appState.customers[0]) {
-        const selected = document.getElementById('cardCustomer').value || appState.customers[0].id;
-        renderCardPreviewForCustomer(selected);
-      }
-    }
-
-    function runInternalSelfTest() {
-      const output = [];
-      const customer = appState.customers[0];
-      if (!customer) {
-        output.push('No customer available for self-test.');
-        document.getElementById('selfTestOutput').textContent = output.join('\n');
-        return output;
-      }
-      const tests = [
-        ['addVisit', () => addVisit(customer.id)],
-        ['addNote', () => addNote('Self-test note', customer.id)],
-        ['triggerReward', () => triggerReward(customer.id)],
-        ['handleScan', () => Boolean(handleScan(customer.token))],
-        ['renderCardPreviewForCustomer', () => renderCardPreviewForCustomer(customer.id)],
-        ['renderQrIntoCanvas', () => renderQrIntoCanvas('selftest:data')],
-        ['prepareCampaign', () => {
-          document.getElementById('campaignText').value = 'Hello {{name}}';
-          return Boolean(prepareCampaign());
-        }],
-        ['loadCampaignTemplate', () => Boolean(loadCampaignTemplate('welcome'))],
-        ['saveBranding', () => {
-          document.getElementById('settingsBusinessName').value = appState.branding.businessName;
-          document.getElementById('settingsBrandColour').value = appState.branding.brandColour;
-          document.getElementById('settingsBrandLogo').value = appState.branding.brandLogo;
-          return saveBranding();
-        }],
-        ['connectUsbPrinter', async () => {
-          if (!('usb' in navigator)) return true;
-          return await connectUsbPrinter();
-        }],
-        ['printViaUsbPrinter', async () => {
-          if (!('usb' in navigator)) return true;
-          return await printViaUsbPrinter('Self-test print');
-        }]
-      ];
-
-      (async () => {
-        for (const [name, fn] of tests) {
-          try {
-            const res = await fn();
-            output.push(`${name}: ${res ? 'PASS' : 'WARN/FAIL'}`);
-          } catch (err) {
-            output.push(`${name}: FAIL (${err.message})`);
-          }
-        }
-        document.getElementById('selfTestOutput').textContent = output.join('\n');
-      })();
-      return output;
-    }
-
-    function init() {
-      buildNav();
-      loadData();
-      loadBranding();
-      defaultSeedIfEmpty();
-      bindEvents();
-      loadCampaignTemplate('welcome');
-      renderAll();
-    }
-
-    init();
-  </script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -41,7 +41,10 @@ function bindEvents() {
     if (!c) { toast('No customer matched that token.'); return; }
     setCurrentCustomer(c); toast(`Loaded ${c.name}.`);
   });
-  document.getElementById('btnCameraScan').addEventListener('click', async () => toast(await startCameraScanner() ? 'Camera connected.' : 'Camera unavailable.'));
+  document.getElementById('btnCameraScan').addEventListener('click', async () => {
+    const result = await startCameraScanner();
+    toast(result.ok ? 'Camera connected.' : 'Camera unavailable. Check the camera panel for details.');
+  });
   document.getElementById('btnStopCameraScan').addEventListener('click', () => { stopCameraScanner(); toast('Camera stopped.'); });
   document.getElementById('btnCheckIn').addEventListener('click', () => { if (addVisit()) { renderAll(); toast('Visit checked in.'); autoClearCounter(); } else toast('Select a customer first.'); });
   document.getElementById('btnManualReward').addEventListener('click', () => { if (triggerReward()) { renderAll(); toast('Reward added.'); autoClearCounter(); } else toast('Select a customer first.'); });

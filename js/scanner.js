@@ -33,17 +33,52 @@ async function loopFrames() {
 }
 
 export async function startCameraScanner() {
-  if (!navigator.mediaDevices?.getUserMedia) return false;
-  if (appState.camera.scanning) return true;
+  const panel = document.getElementById('cameraPanel');
+  const cameraNotice = document.getElementById('cameraNotice');
+  if (!window.isSecureContext) {
+    panel.style.display = 'block';
+    cameraNotice.textContent = 'Camera requires HTTPS or localhost. If opened from a file, run a local server first.';
+    return { ok: false, reason: 'insecure_context' };
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    panel.style.display = 'block';
+    cameraNotice.textContent = 'This browser does not support device camera access. Use manual token lookup.';
+    return { ok: false, reason: 'unsupported' };
+  }
+  if (appState.camera.scanning) return { ok: true, reason: 'already_running' };
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    const constraintsList = [
+      { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: 'environment' }, audio: false },
+      { video: true, audio: false }
+    ];
+    let stream = null;
+    for (const constraints of constraintsList) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        break;
+      } catch (_) {}
+    }
+    if (!stream) {
+      panel.style.display = 'block';
+      cameraNotice.textContent = 'Camera permission denied or device camera unavailable.';
+      return { ok: false, reason: 'permission_or_device' };
+    }
     appState.camera.stream = stream; appState.camera.scanning = true;
     const video = document.getElementById('cameraVideo');
-    document.getElementById('cameraPanel').style.display = 'block';
-    video.srcObject = stream; await video.play();
+    panel.style.display = 'block';
+    video.setAttribute('playsinline', 'true');
+    video.muted = true;
+    video.srcObject = stream;
+    await video.play();
+    cameraNotice.textContent = 'Camera connected. Point at customer QR code.';
     loopFrames();
-    return true;
-  } catch { return false; }
+    return { ok: true, reason: 'started' };
+  } catch (err) {
+    panel.style.display = 'block';
+    cameraNotice.textContent = `Unable to start camera: ${err.message || 'Unknown error'}`;
+    return { ok: false, reason: 'start_error' };
+  }
 }
 
 export function stopCameraScanner() {
