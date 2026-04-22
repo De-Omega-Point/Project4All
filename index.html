@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loyalty-4-All</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand-row">
+        <img id="brandLogoPreview" alt="Brand logo" />
+        <div>
+          <h1 id="brandTitle">Loyalty-4-All</h1>
+          <div class="muted">Loyalty-first CRM for family-owned businesses</div>
+        </div>
+      </div>
+      <nav id="mainNav"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="screen-counter" class="screen active">
+      <div class="grid">
+        <article class="card">
+          <h2>Counter Mode</h2>
+          <label for="scanInput">Scan or token</label>
+          <input id="scanInput" placeholder="Scan QR token or type customer token" />
+          <div class="actions">
+            <button class="btn" id="btnHandleScan">Handle Scan</button>
+            <button class="btn secondary" id="btnCameraScan">Start Camera</button>
+            <button class="btn secondary" id="btnStopCameraScan">Stop Camera</button>
+          </div>
+          <label for="manualLookup">Manual token lookup</label>
+          <input id="manualLookup" placeholder="e.g. CUST-1001" />
+          <div class="actions"><button class="btn secondary" id="btnManualLookup">Find Customer</button></div>
+          <div id="counterNotice" class="notice tiny">Ready at counter.</div>
+          <div id="cameraPanel" style="display:none; margin-top:10px;">
+            <video id="cameraVideo" playsinline autoplay muted></video>
+            <div id="cameraNotice" class="notice tiny">Camera ready.</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Current Customer</h2>
+          <div id="currentCustomerSummary" class="muted">No customer selected yet.</div>
+          <label for="counterNote">Quick note</label>
+          <textarea id="counterNote" placeholder="Add a helpful note"></textarea>
+          <label for="redeemDesc">Redeem reward description</label>
+          <input id="redeemDesc" placeholder="e.g. Free coffee" />
+          <div class="actions">
+            <button class="btn" id="btnCheckIn">Check-in Visit</button>
+            <button class="btn" id="btnManualReward">Manual Reward</button>
+            <button class="btn secondary" id="btnAddNote">Add Note</button>
+            <button class="btn secondary" id="btnRedeemReward">Redeem Reward</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="screen-dashboard" class="screen">
+      <div class="grid">
+        <article class="card"><h3>Total Customers</h3><div class="kpi" id="kpiCustomers">0</div></article>
+        <article class="card"><h3>Total Visits</h3><div class="kpi" id="kpiVisits">0</div></article>
+        <article class="card"><h3>Total Points</h3><div class="kpi" id="kpiPoints">0</div></article>
+      </div>
+      <div class="split" style="margin-top:16px;">
+        <article class="card"><h3>Top Customers</h3><div id="topCustomers"></div></article>
+        <article class="card"><h3>Recent Activity</h3><div id="recentActivity"></div></article>
+      </div>
+      <div class="split" style="margin-top:16px;">
+        <article class="card"><h3>CRM Alerts</h3><div id="alertsPanel"></div></article>
+        <article class="card"><h3>Upcoming Reminders</h3><div id="upcomingReminders"></div></article>
+      </div>
+    </section>
+
+    <section id="screen-crm" class="screen">
+      <div class="split">
+        <article class="card">
+          <h2>Customers / CRM</h2>
+          <label>Name</label><input id="crmName" />
+          <label>Token</label><input id="crmToken" placeholder="Auto-generated if blank" />
+          <label>Email</label><input id="crmEmail" type="email" />
+          <label>Phone</label><input id="crmPhone" />
+          <label>Birthday</label><input id="crmBirthday" type="date" />
+          <label>Suburb</label><input id="crmSuburb" />
+          <label>Preferred contact</label>
+          <select id="crmPreferredContact"><option value="sms">SMS</option><option value="email">Email</option><option value="phone">Phone</option></select>
+          <label>Status</label>
+          <select id="crmStatus"><option value="active">Active</option><option value="at-risk">At-risk</option><option value="inactive">Inactive</option></select>
+          <label>Reminder Date</label><input id="crmReminderDate" type="date" />
+          <label>Reminder Note</label><input id="crmReminderNote" placeholder="e.g. Follow-up on winter offer" />
+          <label>Tier</label><select id="crmTier"><option>Standard</option><option>Regular</option><option>VIP</option></select>
+          <label>Points</label><input id="crmPoints" type="number" value="0" />
+          <div class="actions">
+            <button class="btn" id="btnSaveCustomer">Save Customer</button>
+            <button class="btn danger" id="btnDeleteCustomer">Delete Selected</button>
+            <button class="btn secondary" id="btnResetCustomer">Clear Form</button>
+            <button class="btn secondary" id="btnAddReminder">Create Reminder</button>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Customer List</h2>
+          <label for="crmSearch">Search</label>
+          <input id="crmSearch" placeholder="Name, token, suburb, email, phone" />
+          <div id="crmList" class="tiny"></div>
+          <h3 style="margin-top:14px">Customer timeline</h3>
+          <div id="crmTimeline" class="tiny muted">Select a customer to view timeline.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="screen-card" class="screen">
+      <div class="split">
+        <article class="card">
+          <h2>Card Studio</h2>
+          <label for="cardCustomer">Customer</label>
+          <select id="cardCustomer"></select>
+          <div class="actions">
+            <button class="btn" id="btnRenderCard">Preview Card</button>
+            <button class="btn secondary" id="btnExportCardPng">Export PNG</button>
+            <button class="btn secondary" id="btnPrintCard">Print Card</button>
+            <button class="btn secondary" id="btnEmailCard">Email Card Image</button>
+            <button class="btn secondary" id="btnBatchPrintA4">A4 Batch Print</button>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Preview</h2>
+          <div id="cardPreview">
+            <div id="cardBrandName">Loyalty-4-All</div>
+            <div id="cardCustomerName">No customer selected</div>
+            <div class="small" id="cardCustomerTier">Tier: Standard</div>
+            <div class="small" id="cardCustomerToken">Token</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="screen-qr" class="screen">
+      <div class="split">
+        <article class="card">
+          <h2>QR Tools</h2>
+          <label for="qrType">QR type</label>
+          <select id="qrType"><option value="customer">Customer QR</option><option value="inventory">Inventory QR</option><option value="promotion">Promotion QR</option><option value="tracking">Tracking QR</option><option value="custom">Custom QR</option></select>
+          <label for="qrText">Content</label><textarea id="qrText"></textarea>
+          <div class="actions"><button class="btn" id="btnGenerateQr">Generate QR</button></div>
+          <div id="qrNotice" class="notice tiny">QR ready.</div>
+        </article>
+        <article class="card"><canvas id="qrCanvas" width="256" height="256"></canvas></article>
+      </div>
+    </section>
+
+    <section id="screen-campaigns" class="screen">
+      <div class="split">
+        <article class="card">
+          <h2>Campaigns</h2>
+          <label for="campaignTemplate">Template</label>
+          <select id="campaignTemplate"><option value="welcome">Welcome</option><option value="winback">Win-back</option><option value="vip">VIP offer</option><option value="inactive">Inactive customer return</option></select>
+          <label for="campaignSegment">Segment</label>
+          <select id="campaignSegment"><option value="all">All customers</option><option value="vip">VIP</option><option value="inactive">Inactive</option><option value="birthday">Birthday today</option><option value="sms">Preferred SMS</option></select>
+          <label for="campaignText">Message</label><textarea id="campaignText"></textarea>
+          <div class="actions">
+            <button class="btn" id="btnLoadTemplate">Load Template</button>
+            <button class="btn" id="btnPrepareCampaign">Prepare Campaign</button>
+            <button class="btn secondary" id="btnSendEmail">Email</button>
+            <button class="btn secondary" id="btnSendSms">SMS</button>
+            <button class="btn secondary" id="btnCopyText">Copy Text</button>
+          </div>
+          <div id="campaignNotice" class="notice tiny">Build your campaign message and send.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen">
+      <div class="split">
+        <article class="card">
+          <h2>Settings</h2>
+          <label>Business Name</label><input id="settingsBusinessName" />
+          <label>Brand Colour</label><input id="settingsBrandColour" type="color" />
+          <label>Brand Logo (image URL or data URL)</label><input id="settingsBrandLogo" />
+          <div class="actions">
+            <button class="btn" id="btnSaveBranding">Save Branding</button>
+            <button class="btn secondary" id="btnExportData">Export Data</button>
+            <button class="btn secondary" id="btnImportData">Import Data</button>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Printing</h2>
+          <div class="actions">
+            <button class="btn secondary" id="btnConnectUsbPrinter">Connect USB Printer</button>
+            <button class="btn secondary" id="btnPrintViaUsb">Print via USB</button>
+          </div>
+          <div id="printNotice" class="notice tiny">Printer not connected.</div>
+          <h2 style="margin-top:20px;">Self-test</h2>
+          <div class="actions"><button class="btn secondary" id="btnRunSelfTest">Run Internal Self-test</button></div>
+          <pre id="selfTestOutput" class="tiny"></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
